@@ -1,0 +1,38 @@
+# Datasets, raw/annotated images, and audit sheets (NEVER commit training/test data or photos)
+data/
+runs/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.bmp
+*.gif
+*.tif
+*.tiff
+*.mp4
+*.avi
+*.mkv
+
+# Pretrained base YOLO weights (auto-downloaded by Ultralytics)
+*.pt
+*.pth
+*.onnx
+!models/spineguard_yolo11s_best.pt
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
