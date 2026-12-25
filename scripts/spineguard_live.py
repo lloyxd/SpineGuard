@@ -59,7 +59,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--camera", type=int, default=0)
     parser.add_argument("--conf", type=float, default=0.35)
     parser.add_argument("--window-sec", type=float, default=8.0, help="Rolling average window in seconds")
-    parser.add_argument("--alert-threshold", type=float, default=0.70, help="Alert if rolling score drops below this")
+    parser.add_argument("--alert-threshold", type=float, default=0.85, help="Alert if rolling score drops below this")
     parser.add_argument("--cooldown-sec", type=float, default=30.0, help="Minimum seconds between alerts")
     parser.add_argument("--no-sound", action="store_true")
     parser.add_argument("--no-preview", action="store_true")
@@ -143,16 +143,20 @@ def main() -> int:
 
             if not args.no_preview:
                 vis = frame.copy()
-                # If mistakes are present, highlight mistakes; otherwise highlight green good box
-                for lbl, conf, (x1, y1, x2, y2) in draw_items:
-                    if mistakes and lbl in GOOD_CLASSES:
-                        continue
+                # If mistakes are present, draw only mistake boxes; otherwise draw single best green good box
+                if mistakes:
+                    items_to_draw = [item for item in draw_items if item[0] in MISTAKE_CLASSES]
+                else:
+                    good_items = [item for item in draw_items if item[0] in GOOD_CLASSES]
+                    items_to_draw = [max(good_items, key=lambda x: x[1])] if good_items else []
+
+                for lbl, conf, (x1, y1, x2, y2) in items_to_draw:
                     color = CLASS_COLORS_BGR.get(lbl, (255, 255, 255))
                     cv2.rectangle(vis, (x1, y1), (x2, y2), color, 2)
                     cv2.putText(
                         vis,
                         f"{lbl} {conf:.2f}",
-                        (x1, max(18, y1 - 6)),
+                        (x1 + 4, max(22, y1 + 22)),
                         cv2.FONT_HERSHEY_SIMPLEX,
                         0.55,
                         color,
@@ -160,12 +164,13 @@ def main() -> int:
                         cv2.LINE_AA,
                     )
 
-                cv2.rectangle(vis, (10, 10), (350, 82), (0, 0, 0), -1)
+                h_frame = vis.shape[0]
+                cv2.rectangle(vis, (10, h_frame - 74), (305, h_frame - 10), (0, 0, 0), -1)
                 frame_str = f"{score:.2f}" if score is not None else "No person"
                 avg_str = f"{rolling_avg:.2f}" if rolling_avg is not None else "--"
                 bar_color = (50, 205, 50) if (rolling_avg or 1.0) >= args.alert_threshold else (40, 40, 240)
-                cv2.putText(vis, f"Frame Score:   {frame_str}", (20, 38), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (255, 255, 255), 2)
-                cv2.putText(vis, f"Rolling Avg:   {avg_str}", (20, 68), cv2.FONT_HERSHEY_SIMPLEX, 0.65, bar_color, 2)
+                cv2.putText(vis, f"Frame Score: {frame_str}", (20, h_frame - 48), cv2.FONT_HERSHEY_SIMPLEX, 0.58, (255, 255, 255), 2)
+                cv2.putText(vis, f"Rolling Avg: {avg_str}", (20, h_frame - 22), cv2.FONT_HERSHEY_SIMPLEX, 0.58, bar_color, 2)
                 cv2.imshow("SpineGuard Live", vis)
                 if (cv2.waitKey(1) & 0xFF) in (ord("q"), ord("Q"), 27):
                     break
