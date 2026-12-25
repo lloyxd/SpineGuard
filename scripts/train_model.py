@@ -46,6 +46,7 @@ def main() -> int:
     device = 0 if torch.cuda.is_available() else "cpu"
     print(f"Training {args.model} on device={device} ({torch.cuda.get_device_name(0) if device == 0 else 'CPU'})")
 
+    project_dir = str(Path(args.project).resolve())
     model = YOLO(args.model)
     results = model.train(
         data=str(args.data.resolve()),
@@ -54,12 +55,12 @@ def main() -> int:
         batch=args.batch,
         patience=args.patience,
         device=device,
-        project=args.project,
+        project=project_dir,
         name=args.name,
         exist_ok=True,
         workers=4,
         # Preserve fixed-camera spatial cues (frame height & desk edge) while
-        # strongly augmenting brightness/color for lighting invariance.
+        # strongly augmenting hue/saturation/brightness for shirt & lighting invariance.
         mosaic=0.0,
         mixup=0.0,
         degrees=3.0,
@@ -67,8 +68,8 @@ def main() -> int:
         scale=0.08,
         fliplr=0.5,
         flipud=0.0,
-        hsv_h=0.015,
-        hsv_s=0.50,
+        hsv_h=0.08,
+        hsv_s=0.70,
         hsv_v=0.45,
         erasing=0.05,
         verbose=True,
