@@ -26,16 +26,17 @@ At runtime, [scripts/spineguard_live.py](scripts/spineguard_live.py) averages yo
 
 ## Model Performance
 
-Trained on a time-block-split custom dataset (`2,200` train / `523` validation frames, lighting-invariant HSV augmentations, `mosaic=0.0` to preserve fixed-camera spatial cues):
+Trained on a time-block-split custom dataset plus contrastive elbow-on-table vs. elbow-off-table hard cases (`3,472` train / `682` validation entries, strong HSV augmentations for shirt & lighting invariance, `mosaic=0.0` to preserve fixed-camera spatial cues):
 
 | Metric | Validation Score |
 |---|---:|
-| **mAP@50 (All Classes)** | **96.1%** (`0.9607`) |
-| **mAP@50-95** | **83.0%** (`0.8298`) |
-| **Precision / Recall** | **92.1% / 86.6%** |
-| **Inference Speed (RTX 4060)** | **5.1 ms / frame (~195 FPS)** |
+| **mAP@50 (All Classes)** | **95.2%** (`0.9522`) |
+| **mAP@50-95** | **86.4%** (`0.8641`) |
+| **Precision / Recall** | **90.7% / 89.9%** |
+| **Hard-Case Elbow Alert Accuracy** | **99.4%** (`158/159` held-out frames) |
+| **Inference Speed (RTX 4060)** | **5.2 ms / frame (~190 FPS)** |
 
-Per-class AP@50: `good_posture` `0.951` · `good_drinking` `1.000` · `bad_slouching` `0.919` · `bad_elbow_on_table` `0.958` · `bad_hand_on_face` `0.976` (see [models/eval_summary.json](models/eval_summary.json)).
+Per-class AP@50: `good_posture` `0.933` · `good_drinking` `1.000` · `bad_slouching` `0.883` · `bad_elbow_on_table` `0.965` · `bad_hand_on_face` `0.980` (see [models/eval_summary.json](models/eval_summary.json)).
 
 ---
 
@@ -93,7 +94,7 @@ python scripts/spineguard_live.py `
   --camera 0 `
   --conf 0.35 `
   --window-sec 8.0 `
-  --alert-threshold 0.70 `
+  --alert-threshold 0.85 `
   --cooldown-sec 30.0
 ```
 - `--no-preview`: Run silently in the background without opening a camera window (`Ctrl+C` to stop)
@@ -146,6 +147,13 @@ python scripts/train_model.py --model yolo11s.pt --epochs 60 --batch 16 --patien
 ```
 Best weights are saved to `runs/spineguard/yolo11s_posture/weights/best.pt`. Pass them to `spineguard_live.py --weights ...` or copy them to `models/spineguard_yolo11s_best.pt`.
 
+### Optional: Fine-tune on hard cases (new shirts, angles, or elbow edge cases)
+```powershell
+python scripts/capture_hard_cases.py
+python scripts/add_hard_cases.py
+python scripts/train_model.py --model models/spineguard_yolo11s_best.pt --epochs 35 --name yolo11s_posture_v2
+```
+
 ---
 
 ## Project Structure
@@ -166,6 +174,8 @@ SpineGuard/
     ├── prepare_segment_shards.py   # Step 3: Pose-consistent segment sheet builder
     ├── validate_shard.py           # Shard JSON schema & range coverage validator
     ├── build_yolo_dataset.py       # Step 4: Multi-box YOLO exporter & preview renderer
+    ├── capture_hard_cases.py       # Hotkey contrastive hard-case collector
+    ├── add_hard_cases.py           # Auto-box & merge hard cases into YOLO dataset
     ├── train_model.py              # Step 5: YOLOv11 training & validation runner
     └── spineguard_live.py          # Step 6: Real-time webcam monitor + alerts
 ```
