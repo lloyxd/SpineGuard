@@ -1,19 +1,28 @@
 {
   "model": "yolo11s",
+  "version": "v2_contrastive_elbows",
   "weights": "models/spineguard_yolo11s_best.pt",
-  "split": "time_block_val",
-  "val_images": 523,
-  "val_instances": 902,
-  "map50": 0.9607,
-  "map50_95": 0.8298,
-  "precision": 0.9213,
-  "recall": 0.8656,
-  "inference_ms_rtx4060": 5.1,
+  "split": "time_block_val_plus_hard_cases",
+  "val_images": 682,
+  "val_instances": 1099,
+  "map50": 0.9522,
+  "map50_95": 0.8641,
+  "precision": 0.9067,
+  "recall": 0.8991,
+  "inference_ms_rtx4060": 5.2,
   "per_class_ap50": {
-    "good_posture": 0.9512,
+    "good_posture": 0.933,
     "good_drinking": 1.0,
-    "bad_slouching": 0.9193,
-    "bad_elbow_on_table": 0.9575,
-    "bad_hand_on_face": 0.9755
+    "bad_slouching": 0.8829,
+    "bad_elbow_on_table": 0.9652,
+    "bad_hand_on_face": 0.9797
+  },
+  "hard_case_val_alert_accuracy_conf_0_35": {
+    "overall": "158/159 (99.4%)",
+    "good_posture": "29/29 (100.0%)",
+    "both_elbows": "38/38 (100.0%)",
+    "left_elbow": "36/36 (100.0%)",
+    "right_elbow": "39/39 (100.0%)",
+    "good_drinking": "16/17 (94.1%)"
   }
 }
