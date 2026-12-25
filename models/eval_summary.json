@@ -1,0 +1,19 @@
+{
+  "model": "yolo11s",
+  "weights": "models/spineguard_yolo11s_best.pt",
+  "split": "time_block_val",
+  "val_images": 523,
+  "val_instances": 902,
+  "map50": 0.9607,
+  "map50_95": 0.8298,
+  "precision": 0.9213,
+  "recall": 0.8656,
+  "inference_ms_rtx4060": 5.1,
+  "per_class_ap50": {
+    "good_posture": 0.9512,
+    "good_drinking": 1.0,
+    "bad_slouching": 0.9193,
+    "bad_elbow_on_table": 0.9575,
+    "bad_hand_on_face": 0.9755
+  }
+}
