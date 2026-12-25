@@ -32,7 +32,7 @@ CLASS_COLORS_BGR: dict[str, tuple[int, int, int]] = {
     "good_posture": (50, 205, 50),        # vibrant green
     "good_drinking": (80, 220, 140),      # mint green
     "bad_slouching": (40, 40, 240),       # red
-    "bad_elbow_on_table": (0, 150, 255),  # orange
+    "bad_elbow_on_table": (30, 30, 245),  # red (elbow-on-table alert)
     "bad_hand_on_face": (220, 50, 220),   # magenta
 }
 
