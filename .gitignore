@@ -18,6 +18,7 @@ runs/
 *.pth
 *.onnx
 !models/spineguard_yolo11s_best.pt
+!models/spineguard_yolo11s_lite.onnx
 
 # Python artifacts
 __pycache__/
