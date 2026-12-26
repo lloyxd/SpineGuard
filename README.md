@@ -64,23 +64,24 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 3. Install PyTorch
-- **With NVIDIA GPU (CUDA 12.8):**
-  ```powershell
-  pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-  ```
-- **CPU only:**
-  ```powershell
-  pip install torch torchvision
-  ```
+### 3. Install dependencies
 
-### 4. Install dependencies
+**Option A — Lightweight live monitoring only (recommended, ~160 MB RAM, no PyTorch needed):**
 ```powershell
-pip install -r requirements.txt
+pip install onnxruntime opencv-python numpy plyer
 ```
 
-### 5. Start live posture monitoring
-The repository includes the trained weights at [models/spineguard_yolo11s_best.pt](models/spineguard_yolo11s_best.pt), so you can run immediately:
+**Option B — Full setup (for custom training & ONNX export):**
+- Install PyTorch first:
+  - NVIDIA GPU (CUDA 12.8): `pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128`
+  - CPU only: `pip install torch torchvision`
+- Then install all dependencies:
+  ```powershell
+  pip install -r requirements.txt
+  ```
+
+### 4. Start live posture monitoring
+By default, `spineguard_live.py` automatically loads the lightweight native `480×640` FP16 ONNX model ([models/spineguard_yolo11s_lite.onnx](models/spineguard_yolo11s_lite.onnx)) at **2 FPS** with static-frame motion skip — keeping your discrete GPU asleep (`0% GPU`) and using minimal CPU/RAM:
 
 ```powershell
 python scripts/spineguard_live.py
@@ -93,13 +94,23 @@ Press **`Q`** or **`ESC`** to stop.
 python scripts/spineguard_live.py `
   --camera 0 `
   --conf 0.35 `
+  --fps 2.0 `
+  --threads 4 `
+  --motion-threshold 1.5 `
   --window-sec 8.0 `
   --alert-threshold 0.85 `
   --cooldown-sec 30.0
 ```
 - `--no-preview`: Run silently in the background without opening a camera window (`Ctrl+C` to stop)
 - `--no-sound`: Disable the alert chime (keeps toast notifications)
-- `--weights path/to/best.pt`: Load custom-trained weights
+- `--fps 1.5`: Lower inference frequency even further for ultra-low battery draw
+- `--weights models/spineguard_yolo11s_best.pt`: Run PyTorch weights directly (GPU or CPU)
+
+### Re-exporting a Custom Model to Lightweight ONNX
+```powershell
+python scripts/export_lite.py --quantize fp16   # ~18 MB, fastest CPU runtime (default)
+python scripts/export_lite.py --quantize int8   # ~9.4 MB, smallest disk footprint
+```
 
 ---
 
@@ -165,10 +176,13 @@ SpineGuard/
 ├── docs/
 │   └── ANNOTATION_RUBRIC.md        # Multi-box labeling & posture score spec
 ├── models/
-│   ├── spineguard_yolo11s_best.pt  # Trained YOLOv11s posture detector weights
-│   └── eval_summary.json           # Validation metrics (mAP, precision, recall)
+│   ├── spineguard_yolo11s_lite.onnx # Lightweight FP16 ONNX model (default live runtime)
+│   ├── spineguard_yolo11s_best.pt   # Trained YOLOv11s PyTorch weights
+│   └── eval_summary.json            # Validation metrics (mAP, precision, recall)
 └── scripts/
     ├── score_config.py             # Class IDs, box colors, and penalty formula
+    ├── onnx_detector.py            # Zero-PyTorch ONNXRuntime detector engine
+    ├── export_lite.py              # Export .pt weights to native 480x640 FP16/INT8 ONNX
     ├── extract_features.py         # Step 2: YOLO11m-Pose + object extraction
     ├── prepare_audit_shards.py     # Uniform contact-sheet generator
     ├── prepare_segment_shards.py   # Step 3: Pose-consistent segment sheet builder
